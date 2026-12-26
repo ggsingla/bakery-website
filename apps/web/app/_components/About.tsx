@@ -20,8 +20,8 @@ const About = () => {
               Our commitment to 100% vegetarian products means you can enjoy our
               delicious treats without any compromise on taste or quality. From
               our rich chocolate cakes to our delicate biscuits, each item is
-              crafted with plant-based ingredients that deliver exceptional
-              flavor and texture.
+              crafted with eggless, vegetarian ingredients that deliver
+              exceptional flavor and texture.
             </p>
             <p className='text-muted-foreground mb-6 leading-relaxed'>
               Every creation tells a story of passion, quality, and dedication
