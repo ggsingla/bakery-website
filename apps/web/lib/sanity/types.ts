@@ -34,6 +34,13 @@ export interface SanityCompanyInfo {
   zip?: string;
 }
 
+export interface SanityOffer {
+  text: string;
+  linkText?: string;
+  whatsappMessage: string;
+  expiresAt: string;
+}
+
 export interface SanityHeroSection {
   _id: string;
   tagline: string;

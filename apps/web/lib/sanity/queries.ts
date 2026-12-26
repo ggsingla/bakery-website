@@ -4,6 +4,7 @@ import type {
   SanityCategory,
   SanityCompanyInfo,
   SanityHeroSection,
+  SanityOffer,
 } from './types';
 
 const productFields = `
@@ -79,6 +80,14 @@ export async function getCompanyInfo(): Promise<SanityCompanyInfo> {
 export async function getHeroSection(): Promise<SanityHeroSection> {
   return client.fetch(
     `*[_type == "heroSection"][0]`,
+    {},
+    { next: { revalidate: 60 } }
+  );
+}
+
+export async function getOffer(): Promise<SanityOffer | null> {
+  return client.fetch(
+    `*[_type == "offer"] | order(expiresAt desc)[0]{ text, linkText, whatsappMessage, expiresAt }`,
     {},
     { next: { revalidate: 60 } }
   );

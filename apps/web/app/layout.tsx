@@ -6,7 +6,8 @@ import { AOSProvider } from '@/components/aos-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/header';
 import Footer from '@/components/footer';
-import { getCompanyInfo } from '@/lib/sanity/queries';
+import { OfferBanner } from '@/components/offer-banner';
+import { getCompanyInfo, getOffer } from '@/lib/sanity/queries';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -35,7 +36,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const companyInfo = await getCompanyInfo();
+  const [companyInfo, offer] = await Promise.all([
+    getCompanyInfo(),
+    getOffer(),
+  ]);
+  const offerIsLive = offer && new Date(offer.expiresAt) > new Date();
 
   const fallbackCompanyInfo = companyInfo || {
     _id: '',
@@ -49,6 +54,9 @@ export default async function RootLayout({
       <body>
         <AOSProvider />
         <div className='min-h-screen bg-background'>
+          {offerIsLive && (
+            <OfferBanner offer={offer} phone={fallbackCompanyInfo.phone} />
+          )}
           <Header />
           {children}
           <Footer companyInfo={fallbackCompanyInfo} />

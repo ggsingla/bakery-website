@@ -20,6 +20,13 @@ export const structure = (S: StructureBuilder) =>
       // Document lists
       S.documentTypeListItem('product').title('Products'),
       S.documentTypeListItem('category').title('Categories'),
+      S.documentTypeListItem('offer')
+        .title('Offers')
+        .child(
+          S.documentTypeList('offer')
+            .title('Offers')
+            .defaultOrdering([{ field: 'expiresAt', direction: 'desc' }])
+        ),
 
       S.divider(),
 
