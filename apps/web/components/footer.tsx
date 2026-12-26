@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import React from 'react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import type { CompanyInfo } from '@/lib/types';
+
+const MAPS_URL = 'https://maps.google.com/?cid=2205980270028813831';
 
 interface FooterProps {
   companyInfo: CompanyInfo;
@@ -61,12 +64,32 @@ const Footer = ({ companyInfo }: FooterProps) => {
               </a>
             </p>
             {companyInfo.address && (
-              <p className='text-sm text-muted-foreground'>
-                Address: {companyInfo.address}
-                {companyInfo.city && `, ${companyInfo.city}`}
-                {companyInfo.state && `, ${companyInfo.state}`}
-                {companyInfo.zip && ` ${companyInfo.zip}`}
-              </p>
+              <a
+                href={MAPS_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='group mt-4 flex max-w-sm items-start gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:border-primary/50 hover:bg-primary/5'
+              >
+                <MapPin
+                  className='mt-0.5 size-4 shrink-0 text-primary'
+                  aria-hidden='true'
+                />
+                <span>
+                  <span className='block text-muted-foreground transition-colors group-hover:text-foreground'>
+                    {companyInfo.address.replace(/,\s*$/, '')}
+                    {companyInfo.city && `, ${companyInfo.city}`}
+                    {companyInfo.state && `, ${companyInfo.state}`}
+                    {companyInfo.zip && ` ${companyInfo.zip}`}
+                  </span>
+                  <span className='mt-1 inline-flex items-center gap-1 font-medium text-primary'>
+                    Open in Google Maps
+                    <ArrowUpRight
+                      className='size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
+                      aria-hidden='true'
+                    />
+                  </span>
+                </span>
+              </a>
             )}
           </div>
         </div>
