@@ -1,6 +1,7 @@
 {
   "name": "bakery-website",
   "private": true,
+  "packageManager": "pnpm@11.21.0",
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "dev:studio": "pnpm --filter studio dev",
@@ -12,14 +13,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "pnpm": {
-    "overrides": {
-      "minimatch@<3.1.4": "3.1.5",
-      "flatted@<3.3.4": "3.4.2"
-    }
-  },
   "devDependencies": {
-    "@sanity/client": "^7.17.0",
-    "prettier": "^3.7.4"
+    "@sanity/client": "^7.28.0",
+    "prettier": "^3.10.3"
   }
 }
