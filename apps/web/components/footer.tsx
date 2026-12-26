@@ -43,10 +43,22 @@ const Footer = ({ companyInfo }: FooterProps) => {
           <div>
             <h4 className='font-semibold mb-4'>Contact</h4>
             <p className='text-sm text-muted-foreground'>
-              Email: {companyInfo.email}
+              Email:{' '}
+              <a
+                href={`mailto:${companyInfo.email}`}
+                className='underline-offset-4 transition-colors hover:text-foreground hover:underline'
+              >
+                {companyInfo.email}
+              </a>
             </p>
             <p className='text-sm text-muted-foreground'>
-              Phone: {companyInfo.phone}
+              Phone:{' '}
+              <a
+                href={`tel:${companyInfo.phone.replace(/[^\d+]/g, '')}`}
+                className='underline-offset-4 transition-colors hover:text-foreground hover:underline'
+              >
+                {companyInfo.phone}
+              </a>
             </p>
             {companyInfo.address && (
               <p className='text-sm text-muted-foreground'>
