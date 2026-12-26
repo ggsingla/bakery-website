@@ -48,7 +48,7 @@ Pages are server components that fetch from Sanity at build/request time (ISR wi
 ### Sanity schemas (apps/studio/schemas/)
 
 **Document types:** `product`, `category`, `offer` (site-wide banner; shown between `startsAt` and `expiresAt`; the Studio blocks overlapping offers)
-**Singletons:** `companyInfo`, `heroSection`
+**Singletons:** `companyInfo`, `heroSection` (`heroSection` is not used by the site; the hero text and cake list are in `app/_components/Hero.tsx`)
 
 ### Key directories (apps/web/)
 

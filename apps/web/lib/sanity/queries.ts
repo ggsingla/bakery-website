@@ -3,7 +3,6 @@ import type {
   SanityProduct,
   SanityCategory,
   SanityCompanyInfo,
-  SanityHeroSection,
   SanityOffer,
 } from './types';
 
@@ -41,14 +40,6 @@ export async function getProductBySlug(
   );
 }
 
-export async function getFeaturedProducts(): Promise<SanityProduct[]> {
-  return client.fetch(
-    `*[_type == "product" && featured == true] | order(order asc) { ${productFields} }`,
-    {},
-    { next: { revalidate: 60 } }
-  );
-}
-
 export async function getRecommendedProducts(
   currentSlug: string,
   categorySlug: string,
@@ -74,14 +65,6 @@ export async function getCompanyInfo(): Promise<SanityCompanyInfo> {
     `*[_type == "companyInfo"][0]`,
     {},
     { next: { revalidate: 300 } }
-  );
-}
-
-export async function getHeroSection(): Promise<SanityHeroSection> {
-  return client.fetch(
-    `*[_type == "heroSection"][0]`,
-    {},
-    { next: { revalidate: 60 } }
   );
 }
 

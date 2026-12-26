@@ -41,12 +41,3 @@ export interface SanityOffer {
   startsAt: string;
   expiresAt: string;
 }
-
-export interface SanityHeroSection {
-  _id: string;
-  tagline: string;
-  description?: string;
-  ctaPrimaryText?: string;
-  ctaSecondaryText?: string;
-  heroImage?: SanityImageSource;
-}

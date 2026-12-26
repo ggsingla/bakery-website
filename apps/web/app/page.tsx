@@ -1,19 +1,26 @@
 import Link from 'next/link';
 import { ProductCard } from '@/components/product-card';
 import { Button } from '@/components/ui/button';
-import { getFeaturedProducts, getHeroSection } from '@/lib/sanity/queries';
+import { getAllProducts, getCompanyInfo } from '@/lib/sanity/queries';
 import About from './_components/About';
 import Hero from './_components/Hero';
+import { HeroLogo } from './_components/hero-logo';
+import styles from './_components/hero.module.css';
 
 export default async function HomePage() {
-  const [featuredProducts, heroData] = await Promise.all([
-    getFeaturedProducts(),
-    getHeroSection(),
+  const [products, companyInfo] = await Promise.all([
+    getAllProducts(),
+    getCompanyInfo(),
   ]);
+  const featuredProducts = products.filter(product => product.featured);
 
   return (
-    <>
-      {heroData && <Hero data={heroData} />}
+    <div className={styles.page}>
+      <HeroLogo />
+      <Hero
+        products={products}
+        phone={companyInfo?.phone || '+91 76960 03371'}
+      />
 
       <section
         className='py-20 px-4 sm:px-6 lg:px-8'
@@ -46,6 +53,6 @@ export default async function HomePage() {
         </div>
       </section>
       <About />
-    </>
+    </div>
   );
 }

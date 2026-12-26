@@ -1,83 +1,92 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
-import type { HeroSection } from '@/lib/types';
+import type { Product } from '@/lib/types';
 import { urlFor } from '@/lib/sanity/image';
+import { whatsappLink } from '@/lib/whatsapp';
+import { PhotoWall, type WallCake } from './photo-wall';
+import styles from './hero.module.css';
 
 interface HeroProps {
-  data: HeroSection;
+  products: Product[];
+  phone: string;
 }
 
-const Hero = ({ data }: HeroProps) => {
+const LANES = [
+  [
+    ['two-tier-pink-rainbow-birthday-cake', 'Two-tier rainbow'],
+    ['classic-black-forest-birthday-cake', 'Black Forest'],
+    ['rainbow-mirror-glaze-birthday-cake', 'Rainbow mirror'],
+    ['romantic-white-cake-with-pink-ribbons-and-hearts', 'Pink ribbons'],
+    ['dark-chocolate-truffles-with-white-drizzle', 'Dark truffles'],
+    [
+      'fresh-fruit-lavender-cake-with-white-chocolate-drip',
+      'Lavender and fruit',
+    ],
+  ],
+  [
+    [
+      'rainbow-striped-birthday-cake-with-multicolored-rosettes',
+      'Rainbow stripes',
+    ],
+    ['luxury-birthday-cake-with-gold-accents', 'Gold accents'],
+    ['elegant-white-birthday-cake-with-red-roses', 'Red roses'],
+    ['layered-jar-cake-with-caramel-drizzle', 'Jar cake'],
+    ['anniversary-cake-with-red-hearts-and-figurines', 'Red hearts'],
+  ],
+];
+const SOLD_EACH = 'dark-chocolate-truffles-with-white-drizzle';
+
+const Hero = ({ products, phone }: HeroProps) => {
+  const bySlug = new Map(products.map(p => [p.slug.current, p]));
+  const lanes = LANES.map(lane =>
+    lane.flatMap(([slug, name]): WallCake[] => {
+      const product = bySlug.get(slug);
+      if (!product?.mainImage) return [];
+      const price = `₹${product.price.toLocaleString('en-IN')}`;
+      return [
+        {
+          href: `/products/${slug}`,
+          name,
+          price: slug === SOLD_EACH ? `${price} each` : `from ${price}`,
+          image: urlFor(product.mainImage)
+            .width(680)
+            .height(680)
+            .auto('format')
+            .url(),
+        },
+      ];
+    })
+  ).filter(lane => lane.length > 0);
+
   return (
-    <section className='min-h-screen bg-background'>
-      <div className='container mx-auto px-4 sm:px-6 lg:px-8 py-12'>
-        <div className='grid lg:grid-cols-2 gap-12 items-center min-h-[80vh]'>
-          {/* Content Side */}
-          <div className='space-y-8 order-2 lg:order-1' data-aos='fade-right'>
-            <div className='space-y-6'>
-              <h1 className='text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground leading-none'>
-                {data.tagline}
-              </h1>
-              {data.description && (
-                <p className='text-lg md:text-xl text-muted-foreground leading-relaxed max-w-lg'>
-                  {data.description}
-                </p>
-              )}
-            </div>
-
-            <div
-              className='flex flex-col sm:flex-row gap-4'
-              data-aos='fade-up'
-              data-aos-delay='200'
+    <section data-home-hero className={styles.hero}>
+      <div className={styles.left}>
+        <div className={styles.say}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            data-perch
+            src='/logo-mark.svg'
+            alt=''
+            className={styles.perch}
+          />
+          <h1>
+            <span>Pick a cake.</span> <span>We’ll bake it.</span>
+          </h1>
+          <p>Eggless cakes, made to order at our home bakery in Samana.</p>
+          <div className={styles.actions}>
+            <Link href='/products' className={styles.primary}>
+              See our cakes
+            </Link>
+            <a
+              href={whatsappLink(phone, 'Hi! I would like to order a cake.')}
+              target='_blank'
+              rel='noopener noreferrer'
             >
-              <Link href='/products'>
-                <Button size='lg' className='w-full sm:w-auto'>
-                  {data.ctaPrimaryText || 'Explore Our Products'}
-                  <ArrowRight className='ml-2 h-5 w-5' />
-                </Button>
-              </Link>
-              <Link href='/contact'>
-                <Button
-                  variant='outline'
-                  size='lg'
-                  className='w-full sm:w-auto'
-                >
-                  {data.ctaSecondaryText || 'Contact Us'}
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* Image Side */}
-          <div
-            className='relative order-1 lg:order-2'
-            data-aos='fade-left'
-            data-aos-delay='100'
-          >
-            <div className='relative h-[500px] lg:h-[600px] rounded-2xl overflow-hidden shadow-2xl'>
-              <Image
-                src={
-                  data.heroImage
-                    ? urlFor(data.heroImage).url()
-                    : '/table-top-view.webp'
-                }
-                alt='Cake Paradise products on table'
-                fill
-                className='object-cover'
-                priority
-                unoptimized
-              />
-              <div className='absolute inset-0 bg-linear-to-t from-black/20 to-transparent' />
-            </div>
-
-            {/* Floating elements for visual interest */}
-            <div className='absolute -top-4 -right-4 w-24 h-24 bg-primary/10 rounded-full blur-xl' />
-            <div className='absolute -bottom-4 -left-4 w-32 h-32 bg-green-500/10 rounded-full blur-xl' />
+              Order on WhatsApp
+            </a>
           </div>
         </div>
       </div>
+      <PhotoWall lanes={lanes} />
     </section>
   );
 };

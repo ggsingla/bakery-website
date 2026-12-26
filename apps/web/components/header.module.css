@@ -1,0 +1,68 @@
+.header {
+  --p: 1;
+  --pad: 16px;
+  --h: 52px;
+  --dock: 33.5px;
+  --drop: 6px;
+  --shift: 0px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--h);
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+:global(body:has([data-home-hero])) .header {
+  --p: 0;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--background);
+  box-shadow: 0 1px var(--border);
+  opacity: min(1, var(--p) * 1.6);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    700 19px var(--font-serif),
+    serif;
+}
+.dock {
+  width: var(--dock);
+  aspect-ratio: 649 / 697;
+}
+:global(body:has([data-home-hero])) .header:not([data-docked]) .dock {
+  visibility: hidden;
+}
+.name {
+  transform: translate(
+    calc((min(1, var(--p) * 1.5) - 1) * (var(--dock) + 12px)),
+    calc((1 - var(--p)) * var(--drop))
+  );
+}
+.nav,
+.burger {
+  transform: translate(
+    calc((var(--p) - 1) * var(--shift)),
+    calc((1 - var(--p)) * var(--drop))
+  );
+}
+@media (min-width: 861px) {
+  .header {
+    --pad: 32px;
+    --h: 60px;
+    --dock: 37.2px;
+    --drop: 12px;
+    --shift: calc(min(25vw, 336px) + min(20vw, 300px) + 48px);
+  }
+  .brand {
+    font-size: 21px;
+  }
+}

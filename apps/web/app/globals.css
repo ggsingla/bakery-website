@@ -23,9 +23,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-offer: var(--offer);
   --color-offer-foreground: var(--offer-foreground);
-  --color-offer-highlight: var(--offer-highlight);
   --color-offer-ink: var(--offer-ink);
 }
 
@@ -39,7 +37,7 @@
   --popover: oklch(0.985 0.004 45);
   --popover-foreground: oklch(0.22 0.01 35);
 
-  --primary: oklch(0.62 0.12 35);
+  --primary: oklch(0.55 0.125 35);
   --primary-foreground: oklch(0.99 0.01 40);
 
   --muted: oklch(0.96 0.006 40);
@@ -52,9 +50,9 @@
   --input: oklch(0.94 0.006 40);
   --ring: oklch(0.7 0.1 35);
 
-  --offer: oklch(0.43 0.13 25);
+  --offer: oklch(0.55 0.125 35);
   --offer-foreground: oklch(0.98 0.015 70);
-  --offer-highlight: oklch(0.87 0.14 85);
+  --offer-stripe: oklch(0.522 0.122 35);
   --offer-ink: oklch(0.27 0.06 25);
 
   --radius: 0.75rem;
@@ -79,17 +77,12 @@
   }
 }
 
-/* Icing-style scalloped edge that hangs over the header */
-.offer-banner::after {
-  content: '';
-  position: absolute;
-  inset: calc(100% - 1px) 0 auto;
-  height: 8px;
-  background: radial-gradient(
-      circle at 50% 0,
-      var(--offer) 7.5px,
-      transparent 8px
+.offer-banner {
+  background: linear-gradient(
+      90deg,
+      var(--offer-stripe) 12px,
+      var(--offer) 12px 36px,
+      var(--offer-stripe) 36px
     )
-    50% 0 / 16px 8px repeat-x;
-  pointer-events: none;
+    50% 0 / 48px 100% repeat-x;
 }
