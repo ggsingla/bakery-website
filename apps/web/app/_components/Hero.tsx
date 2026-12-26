@@ -10,19 +10,6 @@ interface HeroProps {
   phone: string;
 }
 
-const OPENING = [
-  [
-    'two-tier-pink-rainbow-birthday-cake',
-    'classic-black-forest-birthday-cake',
-    'rainbow-mirror-glaze-birthday-cake',
-  ],
-  [
-    'rainbow-striped-birthday-cake-with-multicolored-rosettes',
-    'luxury-birthday-cake-with-gold-accents',
-    'elegant-white-birthday-cake-with-red-roses',
-  ],
-];
-
 const SHORT_NAMES: Record<string, string> = {
   'two-tier-pink-rainbow-birthday-cake': 'Two-tier rainbow',
   'classic-black-forest-birthday-cake': 'Black Forest',
@@ -61,18 +48,23 @@ const toCake = (product: Product): WallCake => {
   };
 };
 
+const shuffle = <T,>(items: T[]): T[] => {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
 const Hero = ({ products, phone }: HeroProps) => {
-  const withPhoto = products.filter(p => p.mainImage && p.slug?.current);
-  const opening = OPENING.flat();
-  const lanes = OPENING.map(slugs =>
-    slugs.flatMap(slug => withPhoto.filter(p => p.slug.current === slug))
+  const cakes = shuffle(
+    products.filter(p => p.mainImage && p.slug?.current)
+  ).map(toCake);
+  const half = Math.ceil(cakes.length / 2);
+  const lanes = [cakes.slice(0, half), cakes.slice(half)].filter(
+    lane => lane.length > 0
   );
-  withPhoto
-    .filter(p => !opening.includes(p.slug.current))
-    .forEach(p =>
-      (lanes[0].length <= lanes[1].length ? lanes[0] : lanes[1]).push(p)
-    );
-  const wall = lanes.filter(lane => lane.length > 0).map(l => l.map(toCake));
 
   return (
     <section data-home-hero className={styles.hero}>
@@ -103,7 +95,7 @@ const Hero = ({ products, phone }: HeroProps) => {
           </div>
         </div>
       </div>
-      <PhotoWall lanes={wall} />
+      <PhotoWall lanes={lanes} />
     </section>
   );
 };
