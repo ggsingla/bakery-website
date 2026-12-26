@@ -7,7 +7,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/header';
 import Footer from '@/components/footer';
 import { OfferBanner } from '@/components/offer-banner';
-import { getCompanyInfo, getOffer } from '@/lib/sanity/queries';
+import { getCompanyInfo, getCurrentOffer } from '@/lib/sanity/queries';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,9 +38,8 @@ export default async function RootLayout({
 }) {
   const [companyInfo, offer] = await Promise.all([
     getCompanyInfo(),
-    getOffer(),
+    getCurrentOffer(),
   ]);
-  const offerIsLive = offer && new Date(offer.expiresAt) > new Date();
 
   const fallbackCompanyInfo = companyInfo || {
     _id: '',
@@ -54,7 +53,7 @@ export default async function RootLayout({
       <body>
         <AOSProvider />
         <div className='min-h-screen bg-background'>
-          {offerIsLive && (
+          {offer && (
             <OfferBanner offer={offer} phone={fallbackCompanyInfo.phone} />
           )}
           <Header />

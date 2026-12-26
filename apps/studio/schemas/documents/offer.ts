@@ -1,4 +1,4 @@
-import { CheckmarkCircleIcon, CloseCircleIcon } from '@sanity/icons';
+import { CheckmarkCircleIcon, ClockIcon, CloseCircleIcon } from '@sanity/icons';
 import { defineType, defineField, getPublishedId } from 'sanity';
 
 const isExpired = (expiresAt: string) => new Date(expiresAt) <= new Date();
@@ -14,7 +14,7 @@ export default defineType({
   title: 'Offer',
   type: 'document',
   description:
-    'Shown at the top of every page until it expires. Unpublish to hide it early.',
+    'Shown at the top of every page from its start date until it expires. Unpublish to hide it early.',
   fields: [
     defineField({
       name: 'text',
@@ -43,12 +43,23 @@ export default defineType({
       validation: rule => rule.required(),
     }),
     defineField({
+      name: 'startsAt',
+      title: 'Starts At',
+      type: 'datetime',
+      description: 'The banner stays hidden until this time.',
+      initialValue: () => new Date().toISOString(),
+      validation: rule => rule.required(),
+    }),
+    defineField({
       name: 'expiresAt',
       title: 'Expires At',
       type: 'datetime',
       description: 'The banner counts down to this time, then disappears.',
       validation: rule => [
         rule.required(),
+        rule
+          .min(rule.valueOfField('startsAt'))
+          .error('The offer must expire after it starts'),
         rule
           .custom(
             value =>
@@ -58,17 +69,23 @@ export default defineType({
           )
           .warning(),
         rule.custom(async (value, { document, getClient }) => {
-          if (!value || !document || isExpired(value)) return true;
+          const startsAt = document?.startsAt as string | undefined;
+          if (!value || !document || !startsAt || isExpired(value)) return true;
           const other = await getClient({ apiVersion: '2025-02-19' }).fetch<
             string | null
           >(
-            `*[_type == "offer" && _id != $id && expiresAt > $now][0].text`,
-            { id: getPublishedId(document._id), now: new Date().toISOString() },
+            `*[_type == "offer" && _id != $id && startsAt < $expiresAt && expiresAt > $startsAt && expiresAt > $now][0].text`,
+            {
+              id: getPublishedId(document._id),
+              startsAt,
+              expiresAt: value,
+              now: new Date().toISOString(),
+            },
             { perspective: 'published', useCdn: false }
           );
           return (
             !other ||
-            `Only one offer can run at a time. Unpublish "${other}" or wait for it to expire.`
+            `These dates overlap with "${other}". Only one offer can run at a time, so change the dates or unpublish that one.`
           );
         }),
       ],
@@ -82,21 +99,31 @@ export default defineType({
     },
   ],
   preview: {
-    select: { text: 'text', expiresAt: 'expiresAt' },
-    prepare: ({ text, expiresAt }) => {
+    select: { text: 'text', startsAt: 'startsAt', expiresAt: 'expiresAt' },
+    prepare: ({ text, startsAt, expiresAt }) => {
       const title = text || 'Untitled offer';
-      if (!expiresAt) return { title, subtitle: 'No expiry date set' };
-      return isExpired(expiresAt)
-        ? {
-            title: `[EXPIRED] ${title}`,
-            subtitle: `Expired on ${formatDate(expiresAt)}`,
-            media: CloseCircleIcon,
-          }
-        : {
-            title,
-            subtitle: `Expires on ${formatDate(expiresAt)}`,
-            media: CheckmarkCircleIcon,
-          };
+      if (!startsAt || !expiresAt) {
+        return { title, subtitle: 'Start or expiry date missing' };
+      }
+      if (isExpired(expiresAt)) {
+        return {
+          title: `[EXPIRED] ${title}`,
+          subtitle: `Expired on ${formatDate(expiresAt)}`,
+          media: CloseCircleIcon,
+        };
+      }
+      if (new Date(startsAt) > new Date()) {
+        return {
+          title: `[SCHEDULED] ${title}`,
+          subtitle: `Starts on ${formatDate(startsAt)}`,
+          media: ClockIcon,
+        };
+      }
+      return {
+        title,
+        subtitle: `Expires on ${formatDate(expiresAt)}`,
+        media: CheckmarkCircleIcon,
+      };
     },
   },
 });

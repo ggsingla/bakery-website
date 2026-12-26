@@ -85,11 +85,15 @@ export async function getHeroSection(): Promise<SanityHeroSection> {
   );
 }
 
-export async function getOffer(): Promise<SanityOffer | null> {
-  return client.fetch(
-    `*[_type == "offer"] | order(expiresAt desc)[0]{ text, linkText, whatsappMessage, expiresAt }`,
+export async function getCurrentOffer(): Promise<SanityOffer | undefined> {
+  const offers = await client.fetch<SanityOffer[]>(
+    `*[_type == "offer"] | order(expiresAt desc)[0...50]{ text, linkText, whatsappMessage, startsAt, expiresAt }`,
     {},
     { next: { revalidate: 60 } }
+  );
+  const now = new Date();
+  return offers.find(
+    offer => new Date(offer.startsAt) <= now && new Date(offer.expiresAt) > now
   );
 }
 

@@ -38,6 +38,7 @@ export interface SanityOffer {
   text: string;
   linkText?: string;
   whatsappMessage: string;
+  startsAt: string;
   expiresAt: string;
 }
 
