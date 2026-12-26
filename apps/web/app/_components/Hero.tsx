@@ -10,52 +10,69 @@ interface HeroProps {
   phone: string;
 }
 
-const LANES = [
+const OPENING = [
   [
-    ['two-tier-pink-rainbow-birthday-cake', 'Two-tier rainbow'],
-    ['classic-black-forest-birthday-cake', 'Black Forest'],
-    ['rainbow-mirror-glaze-birthday-cake', 'Rainbow mirror'],
-    ['romantic-white-cake-with-pink-ribbons-and-hearts', 'Pink ribbons'],
-    ['dark-chocolate-truffles-with-white-drizzle', 'Dark truffles'],
-    [
-      'fresh-fruit-lavender-cake-with-white-chocolate-drip',
-      'Lavender and fruit',
-    ],
+    'two-tier-pink-rainbow-birthday-cake',
+    'classic-black-forest-birthday-cake',
+    'rainbow-mirror-glaze-birthday-cake',
   ],
   [
-    [
-      'rainbow-striped-birthday-cake-with-multicolored-rosettes',
-      'Rainbow stripes',
-    ],
-    ['luxury-birthday-cake-with-gold-accents', 'Gold accents'],
-    ['elegant-white-birthday-cake-with-red-roses', 'Red roses'],
-    ['layered-jar-cake-with-caramel-drizzle', 'Jar cake'],
-    ['anniversary-cake-with-red-hearts-and-figurines', 'Red hearts'],
+    'rainbow-striped-birthday-cake-with-multicolored-rosettes',
+    'luxury-birthday-cake-with-gold-accents',
+    'elegant-white-birthday-cake-with-red-roses',
   ],
 ];
-const SOLD_EACH = 'dark-chocolate-truffles-with-white-drizzle';
+
+const SHORT_NAMES: Record<string, string> = {
+  'two-tier-pink-rainbow-birthday-cake': 'Two-tier rainbow',
+  'classic-black-forest-birthday-cake': 'Black Forest',
+  'rainbow-mirror-glaze-birthday-cake': 'Rainbow mirror',
+  'romantic-white-cake-with-pink-ribbons-and-hearts': 'Pink ribbons',
+  'dark-chocolate-truffles-with-white-drizzle': 'Dark truffles',
+  'fresh-fruit-lavender-cake-with-white-chocolate-drip': 'Lavender and fruit',
+  'rainbow-striped-birthday-cake-with-multicolored-rosettes': 'Rainbow stripes',
+  'luxury-birthday-cake-with-gold-accents': 'Gold accents',
+  'elegant-white-birthday-cake-with-red-roses': 'Red roses',
+  'layered-jar-cake-with-caramel-drizzle': 'Jar cake',
+  'anniversary-cake-with-red-hearts-and-figurines': 'Red hearts',
+  'doraemon-blue-birthday-cake-with-balloons': 'Doraemon',
+  'white-birthday-cake-with-gold-drip-and-mustache-theme': 'Mustache',
+  'white-and-pink-birthday-cake-with-calendar-theme': 'Calendar',
+  'pink-cars-theme-birthday-cake-with-nakshit': 'Pink cars',
+  'royal-blue-and-cream-luxury-birthday-cake': 'Royal blue',
+  'wheat-dry-fruit-cake': 'Wheat dry fruit',
+  'white-and-chocolate-bar-birthday-cake': 'Chocolate bar',
+  'pink-swirl-cream-birthday-cake': 'Pink swirl',
+  'white-and-pink-golden-pearl-birthday-cake': 'Golden pearl',
+};
+
+const toCake = (product: Product): WallCake => {
+  const slug = product.slug.current;
+  const price = `₹${product.price.toLocaleString('en-IN')}`;
+  return {
+    href: `/products/${slug}`,
+    name: SHORT_NAMES[slug] ?? product.name.trim(),
+    price: product.weight === 'Pieces' ? `${price} each` : `from ${price}`,
+    image: urlFor(product.mainImage)
+      .width(680)
+      .height(680)
+      .auto('format')
+      .url(),
+  };
+};
 
 const Hero = ({ products, phone }: HeroProps) => {
-  const bySlug = new Map(products.map(p => [p.slug.current, p]));
-  const lanes = LANES.map(lane =>
-    lane.flatMap(([slug, name]): WallCake[] => {
-      const product = bySlug.get(slug);
-      if (!product?.mainImage) return [];
-      const price = `₹${product.price.toLocaleString('en-IN')}`;
-      return [
-        {
-          href: `/products/${slug}`,
-          name,
-          price: slug === SOLD_EACH ? `${price} each` : `from ${price}`,
-          image: urlFor(product.mainImage)
-            .width(680)
-            .height(680)
-            .auto('format')
-            .url(),
-        },
-      ];
-    })
-  ).filter(lane => lane.length > 0);
+  const withPhoto = products.filter(p => p.mainImage && p.slug?.current);
+  const opening = OPENING.flat();
+  const lanes = OPENING.map(slugs =>
+    slugs.flatMap(slug => withPhoto.filter(p => p.slug.current === slug))
+  );
+  withPhoto
+    .filter(p => !opening.includes(p.slug.current))
+    .forEach(p =>
+      (lanes[0].length <= lanes[1].length ? lanes[0] : lanes[1]).push(p)
+    );
+  const wall = lanes.filter(lane => lane.length > 0).map(l => l.map(toCake));
 
   return (
     <section data-home-hero className={styles.hero}>
@@ -86,7 +103,7 @@ const Hero = ({ products, phone }: HeroProps) => {
           </div>
         </div>
       </div>
-      <PhotoWall lanes={lanes} />
+      <PhotoWall lanes={wall} />
     </section>
   );
 };

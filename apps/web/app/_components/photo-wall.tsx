@@ -13,7 +13,7 @@ export interface WallCake {
 
 const DESKTOP_SPEED = [17, -14];
 const PHONE_SPEED = [20, -16];
-const DESKTOP_START = [5.62, 0.3];
+const DESKTOP_START = [-0.38, 0.3];
 const PHONE_START = [0.1, 0.45];
 
 interface Lane {
@@ -235,12 +235,12 @@ export function PhotoWall({ lanes }: { lanes: WallCake[][] }) {
       ref={wallRef}
       className={styles.wall}
       role='group'
-      aria-label='Some of our cakes'
+      aria-label='Our cakes'
     >
       {lanes.map((cakes, i) => {
         const copies = Math.max(3, Math.ceil(15 / cakes.length));
         const start = (from: number[]) =>
-          `${(-100 * (from[i] % cakes.length)) / (copies * cakes.length)}%`;
+          `${(-100 * ((from[i] + cakes.length) % cakes.length)) / (copies * cakes.length)}%`;
         return (
           <div key={i} data-lane className={styles.lane}>
             <div
@@ -254,7 +254,7 @@ export function PhotoWall({ lanes }: { lanes: WallCake[][] }) {
             >
               {Array.from({ length: copies }, (_, copy) => (
                 <div key={copy} className={styles.set} aria-hidden={copy > 0}>
-                  {cakes.map(cake => (
+                  {cakes.map((cake, n) => (
                     <Link
                       key={cake.href}
                       href={cake.href}
@@ -263,9 +263,16 @@ export function PhotoWall({ lanes }: { lanes: WallCake[][] }) {
                       tabIndex={copy > 0 ? -1 : undefined}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={cake.image} alt='' draggable={false} />
+                      <img
+                        src={cake.image}
+                        alt=''
+                        draggable={false}
+                        fetchPriority={
+                          n > 2 && n < cakes.length - 1 ? 'low' : 'auto'
+                        }
+                      />
                       <span>
-                        {cake.name} <b>{cake.price}</b>
+                        <i>{cake.name}</i> <b>{cake.price}</b>
                       </span>
                     </Link>
                   ))}

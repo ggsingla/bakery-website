@@ -190,6 +190,11 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.set i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
 .set b {
   font-weight: 500;
   color: var(--muted-foreground);
