@@ -1,12 +1,22 @@
 import { CheckmarkCircleIcon, ClockIcon, CloseCircleIcon } from '@sanity/icons';
 import { defineType, defineField, getPublishedId } from 'sanity';
 
+const TIME_ZONE = 'Asia/Kolkata';
+
+const indianTime = {
+  displayTimeZone: TIME_ZONE,
+  allowTimeZoneSwitch: false,
+  dateFormat: 'DD MMM YYYY',
+  timeFormat: 'hh:mm A',
+};
+
 const isExpired = (expiresAt: string) => new Date(expiresAt) <= new Date();
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleString('en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone: TIME_ZONE,
   });
 
 export default defineType({
@@ -44,16 +54,18 @@ export default defineType({
     }),
     defineField({
       name: 'startsAt',
-      title: 'Starts At',
+      title: 'Starts At (Indian time)',
       type: 'datetime',
+      options: indianTime,
       description: 'The banner stays hidden until this time.',
       initialValue: () => new Date().toISOString(),
       validation: rule => rule.required(),
     }),
     defineField({
       name: 'expiresAt',
-      title: 'Expires At',
+      title: 'Expires At (Indian time)',
       type: 'datetime',
+      options: indianTime,
       description: 'The banner counts down to this time, then disappears.',
       validation: rule => [
         rule.required(),
