@@ -28,7 +28,7 @@ const Footer = ({ companyInfo }: FooterProps) => {
               <li>
                 <Link
                   href='/products'
-                  className='text-muted-foreground hover:text-foreground transition-colors'
+                  className='text-primary underline-offset-4 hover:underline'
                 >
                   Products
                 </Link>
@@ -36,7 +36,7 @@ const Footer = ({ companyInfo }: FooterProps) => {
               <li>
                 <Link
                   href='/contact'
-                  className='text-muted-foreground hover:text-foreground transition-colors'
+                  className='text-primary underline-offset-4 hover:underline'
                 >
                   Contact
                 </Link>
@@ -49,7 +49,7 @@ const Footer = ({ companyInfo }: FooterProps) => {
               Email:{' '}
               <a
                 href={`mailto:${companyInfo.email}`}
-                className='underline-offset-4 transition-colors hover:text-foreground hover:underline'
+                className='text-primary underline-offset-4 hover:underline'
               >
                 {companyInfo.email}
               </a>
@@ -58,7 +58,7 @@ const Footer = ({ companyInfo }: FooterProps) => {
               Phone:{' '}
               <a
                 href={`tel:${companyInfo.phone.replace(/[^\d+]/g, '')}`}
-                className='underline-offset-4 transition-colors hover:text-foreground hover:underline'
+                className='text-primary underline-offset-4 hover:underline'
               >
                 {companyInfo.phone}
               </a>
